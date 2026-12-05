@@ -1,0 +1,5 @@
+interface:
+  display_name: "Handoff"
+  short_description: "Write or update the project handoff document"
+policy:
+  allow_implicit_invocation: false
