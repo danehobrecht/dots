@@ -1,0 +1,161 @@
+---
+name: craft
+description: Everything we do to build and run a small-business website, by category, so it can be done again on the next client. Use when starting a new web project, auditing or taking over an existing one, or before launch.
+---
+
+How we build sites, all of it, in one list. Each line is a thing we do; the reasons are short or left out. `templates/` holds the real config files. A new project starts with "New project" at the end.
+
+## Case: unibarandgrill.com (December 2026)
+
+- Domain registered, first commit, and site live: November 21, 2026. Search Console verified December 3. On Google's first page for the bar's name within days.
+- 36 commits over 9 working days to the current site.
+- Lighthouse, phone on a slow connection: performance 93, accessibility 100, best practices 100, SEO 100.
+- First contentful paint 0.9 s, total blocking time 0 ms, layout shift 0.
+- 14 requests, 544 KiB, nearly all of it images. HTML 17 KiB gzipped. No framework JavaScript.
+- 2 runtime dependencies (`astro`, `sharp`), 3 dev tools, all pinned to exact versions.
+- Build 0.7 s. `make audit` (every check) 16 s.
+- Hosting $0 a month. Domain $14 the first year, $22 a year after.
+- Every function at most cognitive complexity 15, 50 lines, 4 parameters, 4 levels deep. Every source file at most 300 lines.
+- 32 keyboard stops on desktop, 29 on phone, each with a visible, even focus ring.
+
+## Environment
+
+- Mac (Apple Silicon) running a Lima aarch64 Ubuntu VM. The repo folder is shared, so the Mac browser and the VM see the same files at once.
+- Node pinned in `.node-version`; the host builds with the same version.
+- Dev server on all interfaces, port 3000, so the Mac reaches the VM.
+- Playwright's headless Chromium in the VM for screenshots, keyboard walks, and Lighthouse. Arial installed in the VM so screenshots match a Mac.
+- Edit in Vim. Claude Code with the skills below. Terse replies; code, commits, and docs in plain full prose.
+
+## Stack and architecture
+
+- Static site (Astro, static output). No client UI framework; small vanilla scripts only where needed.
+- One page when the content fits on one page: one URL to share, nothing thin.
+- Every business fact in one JSON file (`src/data/site.json`), read by the page, the footer, and the structured data. Never hard-coded in templates.
+- Plain JS modules in `src/lib/`, one job each; logic with dates or rules gets `node --test` tests.
+- Things that change over time (events, hours) computed in the browser in the business's time zone (`Intl.DateTimeFormat` with `timeZone`), with date math through `Date.UTC` so DST never skips a day. No redeploy needed for "today".
+- Content the client updates (flyers) is just files named by date or weekday; a bad name fails the build, so the live site keeps its last good version.
+- Service worker: pages network first (never stale), assets stale-while-revalidate, registered only in production.
+- Real 404 page in the same layout.
+- `<noscript>` fallback that still gives the phone number.
+
+## Hosting, platforms, cost
+
+- We own every account (GitHub, Cloudflare, registrar); the client relies on us. Hand over docs and access on exit.
+- GitHub private repo, branches `dev` (work) and `main` (live).
+- Cloudflare Pages, Git-connected, free: `main` deploys production in about two minutes, `dev` a `noindex` preview.
+- Cloudflare DNS, free plan, DNSSEC on. Bare domain 301 to `www` (Single Redirect rule); `www` canonical.
+- Registrar picked on price (Squarespace, first-year discount). Domain cost passed through to the client.
+- No paid services, no trackers, no third-party requests at runtime.
+- Licenses checked: fonts self-hosted under the SIL Open Font License (Archivo); system fonts used through `local()`, never shipped; brand icons from simple-icons (CC0); photos only from the client, rights confirmed.
+- An old domain the client lost: recover it, 301 every old path to the new home page, then Search Console "Change of address".
+
+## Code quality
+
+- `make audit` is the one command: file length, Biome, build, html-validate, tests, Lighthouse CI. About 15 to 25 seconds.
+- Git pre-commit hook runs `make audit`; `npm install` turns the hook on (`prepare` script). `make deploy` runs it again before pushing.
+- Never `--no-verify`. Never loosen a rule without asking. Fix failures at the cause.
+- Biome 2 (`templates/biome.jsonc`): every rule group on as errors, plus:
+  - cognitive complexity 15, 50 lines per function, 4 parameters, 4 nested blocks;
+  - CSS selectors at most 3 classes and 1 id;
+  - `useBaseline` "newly available" (no CSS a current browser lacks);
+  - naming conventions, kebab-case or PascalCase file names;
+  - formatting: 2 spaces, 120 columns, single quotes;
+  - rules for frameworks not in use turned off by domain;
+  - the few rules turned off each carry their reason in a comment.
+- 300-line limit on every source file of any type (`make lines`; Biome's own counts only JS).
+- html-validate 11 on the built HTML (`templates/htmlvalidate.mjs`): `recommended` and `document` presets, name patterns, no unknown elements, SRI on anything from another site.
+- When a limit is hit, split by meaning: one file or function per job.
+- `make fix` is the only command that edits files.
+- Exact version pins; update deliberately.
+- Code and docs written to be read by the next person: small, plain, commented with the why.
+
+## SEO and structured data
+
+- One shared `<head>`: charset, viewport, title "Name | City", meta description, theme color, SVG favicon, apple-touch-icon, web manifest, preloaded font.
+- Description says what the place is and how long it has been there, in the words people search. A generic "this week's events" description was ignored by Google.
+- Canonical URL, Open Graph (type, site name, locale, title, description, URL, 1200px image with width, height, and alt), Twitter `summary_large_image`.
+- `robots.txt` with the sitemap. `sitemap.xml` with `lastmod` set to the build date, so every content deploy invites a recrawl.
+- JSON-LD `@graph`, built from the facts file:
+  - `WebSite` with `@id`;
+  - the most specific `LocalBusiness` subtype (`BarOrPub`, `Restaurant`, ...) with `@id`, `name`, `alternateName`, `url`, `description`, `slogan`, `image`, `logo`, `telephone`, `email`, `priceRange`, `servesCuisine`, `hasMenu`, `hasMap`;
+  - `PostalAddress`, `GeoCoordinates` (from OpenStreetMap);
+  - `OpeningHoursSpecification` per day group;
+  - `amenityFeature` as `LocationFeatureSpecification`;
+  - `potentialAction` `OrderAction` with `EntryPoint` for each delivery service;
+  - `sameAs`: Facebook, Instagram, Yelp, and the Google Business Profile as `https://maps.google.com/?cid=<cid>` (the stable form).
+- Validate with validator.schema.org and Google's Rich Results Test.
+- Google Search Console: domain property, request indexing of the home page.
+- Off-site is the biggest local factor: a claimed, complete Google Business Profile, plus Apple Business Connect, Yelp, and the socials, all with the same name, address, and phone.
+- `data-nosnippet` on text Google must never quote (the no-JavaScript note).
+
+## Performance
+
+- Lighthouse CI budget (`templates/lighthouserc.json`): performance 90+, accessibility, best practices, and SEO 100, as a phone on a slow connection.
+- Images through `sharp` at build time: WebP, sized to their largest display, `loading="lazy"` below the fold, explicit `width` and `height` (layout shift 0).
+- Generated art (star fields) drawn by a seeded script into small tiles, byte-identical on every run.
+- Fonts self-hosted, WOFF2, preloaded, `font-display: swap`.
+- No framework runtime; scripts inline and small. Animations in CSS, paused off screen, still under `prefers-reduced-motion`.
+- Hashed asset names, so caches never serve a stale file.
+
+## Accessibility
+
+- WCAG 2.2 AA. Lighthouse accessibility 100 (it runs axe-core) and html-validate on every commit.
+- Body text off-white on dark navy, AA contrast; bright accent colors only for large headings.
+- Keyboard walk before launch, on desktop and phone widths:
+  - Tab reaches every control in order; nothing hidden is reachable;
+  - every stop shows a visible ring (`:focus-visible`, 3px, offset 3px);
+  - controls packed inside a frame get the ring inside their edge, so it is even on all sides;
+  - menus and dialogs close on Escape and return focus to the button that opened them;
+  - tab lists switch with the arrow keys and wrap;
+  - a focused card in a scroll-snap row scrolls itself into place.
+- Safari skips links on Tab unless "Press Tab to highlight each item" is on; test there with Option+Tab.
+- Native elements first: `<dialog>`, `<details>`, `popover`, real buttons and links.
+- Every image has alt text. Client-uploaded flyers get theirs from OCR (Apple Vision on the Mac, `make alt`), or a generated date-based one.
+- Everything still under `prefers-reduced-motion`.
+- Logos in links: `user-select: none`, `draggable="false"`, and a covering `::after` so Safari's Live Text cannot select them.
+
+## Design
+
+- Skill: `frontend-design` before any visual work.
+- The direction comes from the client's own material (logo, sign, a reference photo), never a template.
+- Palette sampled from the logo into CSS custom properties; type matched to the logo's lettering.
+- Caps belong to the sign (logo, name, frames). Everything people read or tap is sentence case. No tracked-out labels, no arrows on links.
+- Motion answers the visitor (scroll, tap). Only one or two things move on their own, and they are physically plausible.
+- No vibe-coded tells: no marquees, glints, glossy reflections, gradient text, emoji labels, pulsing badges, stock photos.
+- One spacing rhythm between every section, measured.
+- Never invent content: no made-up reviews, quotes, hours, or photos. Leave a section out until the real thing arrives.
+- Pixel checks in headless Chromium at 1x, 2x, and fractional ratios: no hairline seams (fills beside frames spread 1px), no dark divider next to a bright fill, rings even.
+- Iterate on localhost one short list at a time; when a change is worse, go back to the version the client praised. Final check on a real iPhone.
+- Favicon from the logo's own letters and frame, centered.
+
+## Client workflow
+
+- Client sends material by text; it is kept verbatim in `PRIMARY/`. Generated documents go in `SECONDARY/`. Primary outranks secondary. The old site is used for facts only.
+- The client updates content with no terminal: upload a file on github.com, the site rebuilds.
+- We update weekly content with `make flyer` (commits only the content folder, audits, deploys).
+- `make deploy`: merge `origin/main` (client uploads), audit, move `main` to `dev`, push both, confirm on the live site.
+- One project document, `SECONDARY/HANDOFF.md`: requirements, facts, spec, architecture, state, settled decisions, gotchas. Updated with `/handoff`, read with `/flood`.
+- Commit or push only when asked.
+
+## Business and records
+
+- Setup fee plus a monthly fee for hosting oversight, weekly content updates, and small fixes. Month to month, 30 days' notice either way. Larger changes scoped separately. (UBG: $300 setup, $200 a month, about an hour a week.)
+- Pass-through costs (domain) reimbursed by the client.
+- `/recordkeep`: one CSV ledger per tax year for all client work, receipts filed beside it, recurring charges listed and checked each run, shared costs (internet, phone, Claude) split by use. Kept outside every repo.
+
+## Skills
+
+- `frontend-design`: before any visual work.
+- `handoff` and `flood`: write and read the project document.
+- `recordkeep`: every payment and expense.
+- `run`: start the app and look at a change.
+- `code-review`: before pushing a larger change.
+- `cloudflare:web-perf` (Cloudflare's plugin): when performance drops below budget, to trace why with Chrome DevTools.
+
+## New project
+
+1. Copy `templates/`: `biome.jsonc`, `htmlvalidate.mjs` as `.htmlvalidate.mjs`, `editorconfig` as `.editorconfig`, `lighthouserc.json`, `Makefile`, `githooks/pre-commit` as `.githooks/pre-commit`, `CLAUDE.md`.
+2. In `package.json`: `"prepare": "git config core.hooksPath .githooks || true"`, `"test": "node --test"`, and exact dev pins: `npm install -D -E @biomejs/biome html-validate @lhci/cli`.
+3. In `biome.jsonc`, set the framework domains the site uses to `"all"`.
+4. In `lighthouserc.json`, list the pages to audit in `url` (leave out `noindex` pages such as 404).
+5. Facts file first, then the page. Then run every section above as a checklist.
