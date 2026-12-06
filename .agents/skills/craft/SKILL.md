@@ -3,6 +3,8 @@ name: craft
 description: Everything we do to build and run a small-business website, by category, so it can be done again on the next client. Use when starting a new web project, auditing or taking over an existing one, or before launch.
 ---
 
+You pay for care, not code.
+
 How we build sites, all of it, in one list. Each line is a thing we do; the reasons are short or left out. `templates/` holds the real config files. A new project starts with "New project" at the end.
 
 ## Case: unibarandgrill.com (December 2026)
@@ -139,8 +141,8 @@ How we build sites, all of it, in one list. Each line is a thing we do; the reas
 
 ## Business and records
 
-- Setup fee plus a monthly fee for hosting oversight, weekly content updates, and small fixes. Month to month, 30 days' notice either way. Larger changes scoped separately. (UBG: $300 setup, $200 a month, about an hour a week.)
-- Pass-through costs (domain) reimbursed by the client.
+- Fair, fixed prices: $2,000 setup, then $200 a month with a written scope (hosting oversight, weekly content updates, small fixes). No hourly billing. Month to month, 30 days' notice either way. (UBG, the first client: $300 setup.)
+- Pass-through costs (domain, any paid hosting) reimbursed at cost.
 - `/recordkeep`: one CSV ledger per tax year for all client work, receipts filed beside it, recurring charges listed and checked each run, shared costs (internet, phone, Claude) split by use. Kept outside every repo.
 
 ## Skills
