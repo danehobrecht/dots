@@ -1,6 +1,6 @@
 ---
 name: craft
-description: Everything we do to build and run a small-business website, by category, so it can be done again on the next client. Use when starting a new web project, auditing or taking over an existing one, or before launch.
+description: Our checklist and config templates for building and running a small-business website. Load it to start a new project (copies `templates/`), audit an existing site against it, or check a site before launch. It writes no document of its own.
 ---
 
 You pay for care, not code.
@@ -26,6 +26,7 @@ How we build sites, all of it, in one list. Each line is a thing we do; the reas
 - Node pinned in `.node-version`; the host builds with the same version.
 - Dev server on all interfaces, port 3000, so the Mac reaches the VM.
 - Playwright's headless Chromium in the VM for screenshots, keyboard walks, and Lighthouse. Arial installed in the VM so screenshots match a Mac.
+- Cloudflare's `cf` CLI installed globally (`sudo npm install --global cf@latest`), never inside a project, so it stays out of `package.json`. Inside a project, the global `cf` runs a local copy if one exists.
 - Edit in Vim. Claude Code with the skills below. Terse replies; code, commits, and docs in plain full prose.
 
 ## Stack and architecture
@@ -50,6 +51,9 @@ How we build sites, all of it, in one list. Each line is a thing we do; the reas
 - No paid services, no trackers, no third-party requests at runtime.
 - Licenses checked: fonts self-hosted under the SIL Open Font License (Archivo); system fonts used through `local()`, never shipped; brand icons from simple-icons (CC0); photos only from the client, rights confirmed.
 - An old domain the client lost: recover it, 301 every old path to the new home page, then Search Console "Change of address".
+- A domain that sends no mail is locked down: `v=spf1 -all`, a null DKIM (`_domainkey` `v=DKIM1; p=`), and DMARC `p=reject` with strict alignment, so nobody can send as it.
+- Mail on the domain, when wanted: our iCloud+ (Custom Email Domain) hosts the addresses and forwards them to one central inbox, which replies through `smtp.mail.me.com`. iCloud sends only for a domain whose MX points to it, so it cannot share the domain with Cloudflare Email Routing. Cloudflare Email Sending needs Workers Paid to reach any recipient; Gmail's own SMTP fails strict DMARC.
+- One SPF record per domain (two break SPF). Every sender is merged into it and signs DKIM as the domain; DMARC stays `p=reject`.
 
 ## Code quality
 
