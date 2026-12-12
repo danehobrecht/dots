@@ -1,2 +1,3 @@
 .vim/plugged/**
 .vim/undodir/**
+.DS_Store
