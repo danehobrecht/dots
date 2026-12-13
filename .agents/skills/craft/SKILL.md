@@ -5,7 +5,7 @@ description: Our checklist and config templates for building and running a small
 
 You pay for care, not code.
 
-How we build sites, all of it, in one list. Each line is a thing we do; the reasons are short or left out. `templates/` holds the real config files. A new project starts with "New project" at the end.
+How we build sites, all of it, in one list. Each line is a thing we decided or measured; the reasons are short or left out. Nothing here repeats what a tool's documentation or general knowledge already says (commands, flags, standard tags, how a service works): that changes, so look it up fresh when needed, and keep it out of this file. `templates/` holds the real config files. A new project starts with "New project" at the end.
 
 ## Case: unibarandgrill.com (December 2026)
 
@@ -26,7 +26,7 @@ How we build sites, all of it, in one list. Each line is a thing we do; the reas
 - Node pinned in `.node-version`; the host builds with the same version.
 - Dev server on all interfaces, port 3000, so the Mac reaches the VM.
 - Playwright's headless Chromium in the VM for screenshots, keyboard walks, and Lighthouse. Arial installed in the VM so screenshots match a Mac.
-- Cloudflare's `cf` CLI installed globally (`sudo npm install --global cf@latest`), never inside a project, so it stays out of `package.json`. Inside a project, the global `cf` runs a local copy if one exists.
+- Cloudflare's `cf` CLI installed globally, never inside a project, so it stays out of `package.json`.
 - Edit in Vim. Claude Code with the skills below. Terse replies; code, commits, and docs in plain full prose.
 
 ## Stack and architecture
@@ -40,6 +40,8 @@ How we build sites, all of it, in one list. Each line is a thing we do; the reas
 - Service worker: pages network first (never stale), assets stale-while-revalidate, registered only in production.
 - Real 404 page in the same layout.
 - `<noscript>` fallback that still gives the phone number.
+- Section links leave no `#anchor` in the address (`history.replaceState` on `hashchange` and `load`), so a refresh stays put.
+- An inquiry form, when wanted, posts to a free form service (Web3Forms) that emails the domain's address, and still posts without JavaScript. A backend that sends mail costs money on Cloudflare.
 
 ## Hosting, platforms, cost
 
@@ -53,14 +55,15 @@ How we build sites, all of it, in one list. Each line is a thing we do; the reas
 - An old domain the client lost: recover it, 301 every old path to the new home page, then Search Console "Change of address".
 - A domain that sends no mail is locked down: `v=spf1 -all`, a null DKIM (`_domainkey` `v=DKIM1; p=`), and DMARC `p=reject` with strict alignment, so nobody can send as it.
 - Mail on the domain, when wanted: our iCloud+ (Custom Email Domain) hosts the addresses and forwards them to one central inbox, which replies through `smtp.mail.me.com`. iCloud sends only for a domain whose MX points to it, so it cannot share the domain with Cloudflare Email Routing. Cloudflare Email Sending needs Workers Paid to reach any recipient; Gmail's own SMTP fails strict DMARC.
-- One SPF record per domain (two break SPF). Every sender is merged into it and signs DKIM as the domain; DMARC stays `p=reject`.
+- A domain with mail is locked down too: SPF `include:icloud.com -all`, DMARC `p=reject` with strict alignment, reports to Cloudflare's DMARC Management. Any new sender (a newsletter, a booking tool) is authenticated for the domain before it sends.
+- Every DNS or mail change is checked on the live system (`dig`, a real message), not in a dashboard.
 
 ## Code quality
 
 - `make audit` is the one command: file length, Biome, build, html-validate, tests, Lighthouse CI. About 15 to 25 seconds.
 - Git pre-commit hook runs `make audit`; `npm install` turns the hook on (`prepare` script). `make deploy` runs it again before pushing.
 - Never `--no-verify`. Never loosen a rule without asking. Fix failures at the cause.
-- Biome 2 (`templates/biome.jsonc`): every rule group on as errors, plus:
+- Biome (`templates/biome.jsonc`): every rule group on as errors, plus:
   - cognitive complexity 15, 50 lines per function, 4 parameters, 4 nested blocks;
   - CSS selectors at most 3 classes and 1 id;
   - `useBaseline` "newly available" (no CSS a current browser lacks);
@@ -69,7 +72,7 @@ How we build sites, all of it, in one list. Each line is a thing we do; the reas
   - rules for frameworks not in use turned off by domain;
   - the few rules turned off each carry their reason in a comment.
 - 300-line limit on every source file of any type (`make lines`; Biome's own counts only JS).
-- html-validate 11 on the built HTML (`templates/htmlvalidate.mjs`): `recommended` and `document` presets, name patterns, no unknown elements, SRI on anything from another site.
+- html-validate on the built HTML (`templates/htmlvalidate.mjs`): `recommended` and `document` presets, name patterns, no unknown elements, SRI on anything from another site.
 - When a limit is hit, split by meaning: one file or function per job.
 - `make fix` is the only command that edits files.
 - Exact version pins; update deliberately.
@@ -77,20 +80,12 @@ How we build sites, all of it, in one list. Each line is a thing we do; the reas
 
 ## SEO and structured data
 
-- One shared `<head>`: charset, viewport, title "Name | City", meta description, theme color, SVG favicon, apple-touch-icon, web manifest, preloaded font.
+- One shared `<head>` with the standard tags, Open Graph, and a canonical URL. Title "Name | City".
 - Description says what the place is and how long it has been there, in the words people search. A generic "this week's events" description was ignored by Google.
-- Canonical URL, Open Graph (type, site name, locale, title, description, URL, 1200px image with width, height, and alt), Twitter `summary_large_image`.
 - `robots.txt` with the sitemap. `sitemap.xml` with `lastmod` set to the build date, so every content deploy invites a recrawl.
-- JSON-LD `@graph`, built from the facts file:
-  - `WebSite` with `@id`;
-  - the most specific `LocalBusiness` subtype (`BarOrPub`, `Restaurant`, ...) with `@id`, `name`, `alternateName`, `url`, `description`, `slogan`, `image`, `logo`, `telephone`, `email`, `priceRange`, `servesCuisine`, `hasMenu`, `hasMap`;
-  - `PostalAddress`, `GeoCoordinates` (from OpenStreetMap);
-  - `OpeningHoursSpecification` per day group;
-  - `amenityFeature` as `LocationFeatureSpecification`;
-  - `potentialAction` `OrderAction` with `EntryPoint` for each delivery service;
-  - `sameAs`: Facebook, Instagram, Yelp, and the Google Business Profile as `https://maps.google.com/?cid=<cid>` (the stable form).
+- JSON-LD `@graph` built from the facts file: `WebSite` and the most specific `LocalBusiness` subtype, linked by `@id`, with every fact the facts file holds. `sameAs` lists the socials and the Google Business Profile as `https://maps.google.com/?cid=<cid>` (the stable form).
 - Validate with validator.schema.org and Google's Rich Results Test.
-- Google Search Console: domain property, request indexing of the home page.
+- Google Search Console: domain property, made under the Google account that will keep it. Request indexing of the home page, submit the sitemap.
 - Off-site is the biggest local factor: a claimed, complete Google Business Profile, plus Apple Business Connect, Yelp, and the socials, all with the same name, address, and phone.
 - `data-nosnippet` on text Google must never quote (the no-JavaScript note).
 
@@ -101,11 +96,10 @@ How we build sites, all of it, in one list. Each line is a thing we do; the reas
 - Generated art (star fields) drawn by a seeded script into small tiles, byte-identical on every run.
 - Fonts self-hosted, WOFF2, preloaded, `font-display: swap`.
 - No framework runtime; scripts inline and small. Animations in CSS, paused off screen, still under `prefers-reduced-motion`.
-- Hashed asset names, so caches never serve a stale file.
 
 ## Accessibility
 
-- WCAG 2.2 AA. Lighthouse accessibility 100 (it runs axe-core) and html-validate on every commit.
+- WCAG 2.2 AA. Lighthouse accessibility 100 and html-validate on every commit.
 - Body text off-white on dark navy, AA contrast; bright accent colors only for large headings.
 - Keyboard walk before launch, on desktop and phone widths:
   - Tab reaches every control in order; nothing hidden is reachable;
@@ -114,10 +108,8 @@ How we build sites, all of it, in one list. Each line is a thing we do; the reas
   - menus and dialogs close on Escape and return focus to the button that opened them;
   - tab lists switch with the arrow keys and wrap;
   - a focused card in a scroll-snap row scrolls itself into place.
-- Safari skips links on Tab unless "Press Tab to highlight each item" is on; test there with Option+Tab.
 - Native elements first: `<dialog>`, `<details>`, `popover`, real buttons and links.
 - Every image has alt text. Client-uploaded flyers get theirs from OCR (Apple Vision on the Mac, `make alt`), or a generated date-based one.
-- Everything still under `prefers-reduced-motion`.
 - Logos in links: `user-select: none`, `draggable="false"`, and a covering `::after` so Safari's Live Text cannot select them.
 
 ## Design
@@ -129,6 +121,14 @@ How we build sites, all of it, in one list. Each line is a thing we do; the reas
 - Motion answers the visitor (scroll, tap). Only one or two things move on their own, and they are physically plausible.
 - No vibe-coded tells: no marquees, glints, glossy reflections, gradient text, emoji labels, pulsing badges, stock photos.
 - One spacing rhythm between every section, measured.
+- Balance: things side by side form one group, centered on the page, with equal space left and right of what is visible (`auto` or capped columns, `justify-content: center`). No unevenness for its own sake.
+- Section order follows the visitor (who, what, see it, choose, book); the header and footer links mirror it.
+- The first view fits the window at every size, measured in WebKit and Chromium from 320 by 600 to 2560 by 1340.
+- Content stops widening at a set width; the root font size steps up on very large displays.
+- Headings and leads are `width: fit-content`, so a selection highlights only the words.
+- The page background matches the header, so pulling past the top shows no seam.
+- One line-icon set; brand marks are the real ones (simple-icons), in one color.
+- No synthesized bold on a single-weight font; a thin text stroke if it must be heavier.
 - Never invent content: no made-up reviews, quotes, hours, or photos. Leave a section out until the real thing arrives.
 - Pixel checks in headless Chromium at 1x, 2x, and fractional ratios: no hairline seams (fills beside frames spread 1px), no dark divider next to a bright fill, rings even.
 - Iterate on localhost one short list at a time; when a change is worse, go back to the version the client praised. Final check on a real iPhone.
@@ -136,11 +136,12 @@ How we build sites, all of it, in one list. Each line is a thing we do; the reas
 
 ## Client workflow
 
+- `README.md`: setup, what each check does, and how the client updates content with no terminal.
 - Client sends material by text; it is kept verbatim in `PRIMARY/`. Generated documents go in `SECONDARY/`. Primary outranks secondary. The old site is used for facts only.
 - The client updates content with no terminal: upload a file on github.com, the site rebuilds.
 - We update weekly content with `make flyer` (commits only the content folder, audits, deploys).
 - `make deploy`: merge `origin/main` (client uploads), audit, move `main` to `dev`, push both, confirm on the live site.
-- One project document, `SECONDARY/HANDOFF.md`: requirements, facts, spec, architecture, state, settled decisions, gotchas. Updated with `/handoff`, read with `/flood`.
+- One project document, `SECONDARY/HANDOFF.md`, written with `/handoff` and read with `/flood`.
 - Commit or push only when asked.
 
 ## Business and records
