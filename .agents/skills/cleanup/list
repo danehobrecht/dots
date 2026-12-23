@@ -1,0 +1,16 @@
+#!/bin/sh
+# Print Claude Code sessions, newest first, one per line:
+# id, date, project, title, separated by tabs. Skip session $1.
+cd ~/.claude/projects || exit 1
+ls -t ./*/*.jsonl | while read -r f; do
+	id=$(basename "$f" .jsonl)
+	[ "$id" = "$1" ] && continue
+	date=$(date -r "$f" +%Y-%m-%d)
+	proj=$(dirname "$f" | sed 's/.*-git-//; s/.*-Documents-//; s/^\.\///')
+	title=$(jq -rR 'fromjson? | .customTitle // empty' "$f" | tail -1)
+	[ -z "$title" ] && title=$(jq -rR 'fromjson? | .aiTitle // empty' "$f" | tail -1)
+	[ -z "$title" ] && title=$(jq -rR 'fromjson? | select(.type == "user")
+		| .message.content | strings | select(startswith("<") | not)' "$f" |
+		head -1 | cut -c1-60)
+	printf '%s\t%s\t%s\t%s\n' "$id" "$date" "$proj" "${title:-untitled}"
+done

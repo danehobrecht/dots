@@ -1,0 +1,10 @@
+#!/bin/sh
+# Delete the Claude Code sessions whose ids are given.
+for id; do
+	case $id in
+	*[!0-9a-f-]*|"") echo "bad id: $id" >&2; continue ;;
+	esac
+	rm -rf ~/.claude/projects/*/"$id".jsonl ~/.claude/projects/*/"$id" \
+		~/.claude/file-history/"$id" ~/.claude/session-env/"$id"
+	echo "deleted $id"
+done
