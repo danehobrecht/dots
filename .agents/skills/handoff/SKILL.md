@@ -10,8 +10,13 @@ The handoff document is the one place a new session learns everything about the 
 ## Where it lives
 
 1. If the user's arguments name a path, use it.
-2. Otherwise, if the project already has a handoff document (look for `HANDOFF.md`, for example in `SECONDARY/`), use that.
-3. Otherwise ask the user where to keep it. Do not put it in a temporary directory: it is a lasting project document.
+2. Otherwise use `SECONDARY/HANDOFF.md` at the project's root, creating the file if it is not there yet.
+3. Only if the project has no `SECONDARY/` folder, ask the user where to keep it. Do not put it in a temporary directory: it is a lasting project document.
+
+`SECONDARY/` holds what agents write about the project, and its contents are never committed. Make sure the project's `.gitignore` excludes them while keeping the folder:
+
+    SECONDARY/*
+    !SECONDARY/.gitkeep
 
 ## Updating
 
@@ -41,6 +46,7 @@ Start the document with one line saying what it is and that it should be read in
 ## Rules
 
 - Be concrete: give the number, name, path, or command, not a label for it. "Cognitive complexity 15 per function, set in `biome.jsonc`" rather than "complexity limits".
+- Record what is true of this project: its decisions, state, and the traps it hit. Leave out what a tool's documentation or general knowledge already covers (command syntax, flags, how a service works): it goes stale, so look it up when needed.
 - Point to code, commits, the README, and config files instead of copying them. Copy only what a reader needs to understand without opening them.
 - Write in the project's style rules (its `CLAUDE.md`, if any).
 - Redact sensitive information, such as API keys, passwords, or personal data that does not belong in the project.
