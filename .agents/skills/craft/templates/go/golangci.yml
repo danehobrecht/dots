@@ -1,0 +1,46 @@
+# golangci-lint checks Go the way Biome checks a website: make audit.
+# See https://golangci-lint.run/docs/linters/ for each linter.
+version: "2"
+
+linters:
+  # The standard ones find mistakes; these keep functions small.
+  enable:
+    - funlen
+    - gocognit
+    - revive
+  settings:
+    errcheck:
+      # When the screen or an open file fails here, there is nothing left to do.
+      exclude-functions:
+        - (*os.File).Close
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    staticcheck:
+      # QF1001 rewrites !(a && b) as !a || !b, which is harder to read.
+      checks: ["all", "-QF1001", "-ST1000", "-ST1003", "-ST1016", "-ST1020", "-ST1021", "-ST1022"]
+    gocognit:
+      min-complexity: 15
+    funlen:
+      lines: 50
+      statements: -1
+    revive:
+      rules:
+        - name: argument-limit
+          arguments: [4]
+        - name: max-control-nesting
+          arguments: [4]
+  exclusions:
+    rules:
+      # A test is long because its table is.
+      - path: _test\.go
+        linters: [funlen, gocognit]
+
+formatters:
+  enable:
+    - gofmt
+
+# Show every finding, not the first few.
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
