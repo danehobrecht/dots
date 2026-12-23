@@ -5,11 +5,7 @@ argument-hint: "What was paid or received? (amount, date, who, what for)"
 disable-model-invocation: true
 ---
 
-The user does freelance work as a sole proprietor. This skill keeps the records the IRS expects for that work, so filing is a matter of handing over one folder. The basis is the IRS page "Manage taxes for your gig work": https://www.irs.gov/businesses/small-businesses-self-employed/manage-taxes-for-your-gig-work. In short:
-
-- All income counts, with or without a Form 1099. Net self-employment earnings of $400 or more in a year must be filed, on Schedule C and Schedule SE.
-- Receipts for expenses back up deductions.
-- Estimated tax is paid four times a year with Form 1040-ES.
+The user does freelance work as a sole proprietor. This skill keeps the records the IRS expects for that work, so filing is a matter of handing over one folder. The basis is the IRS page "Manage taxes for your gig work": https://www.irs.gov/businesses/small-businesses-self-employed/manage-taxes-for-your-gig-work. Tax rules, thresholds, and due dates change, so read that page and the current Form 1040-ES on each run instead of keeping them here.
 
 This skill records and adds up. It does not give tax advice. What is deductible, and how much to pay each quarter, is for the user or their tax preparer to decide.
 
@@ -65,7 +61,7 @@ When creating a year's ledger, and when setting up a new client folder, ask abou
 - Software and subscriptions used for the work.
 - A computer or equipment bought for the work. A large purchase is handled differently from a monthly bill; note it for the preparer.
 - Driving for the work: a mileage log (date, miles, purpose), parking, and tolls.
-- Meals with clients about the work (usually only 50% counts).
+- Meals with clients about the work.
 - A home office used regularly and only for business.
 - Fees from payment apps, and any Form 1099-K or 1099-NEC received.
 - Estimated tax payments, as `tax` rows.
@@ -83,7 +79,7 @@ An expense paid before the work began gets a note saying so; the preparer decide
    - Income, expenses, deductible expenses (amount times `business_percent`), and net, for the year.
    - Income in each estimated tax period.
    - Rows with no receipt, or an expense with no `business_percent`.
-   - The next estimated tax due date, and whether net has reached $400.
+   - The next estimated tax due date, and whether net has reached the filing threshold, both from the IRS pages above.
    - Recurring lines due in the next 30 days, and any with no `next` date.
 
 Totals for one year (an empty `business_percent` counts as 0 until decided):
@@ -97,17 +93,6 @@ awk -F, 'NR > 1 {
   printf "income %.2f\nexpenses %.2f\ndeductible %.2f\nnet %.2f\ntax paid %.2f\n", income, spent, deductible, income - deductible, tax
 }' 2026.csv
 ```
-
-## Estimated tax periods
-
-| Income received | Payment due |
-| --- | --- |
-| January 1 to March 31 | April 15 |
-| April 1 to May 31 | June 15 |
-| June 1 to August 31 | September 15 |
-| September 1 to December 31 | January 15 of the next year |
-
-A due date on a weekend or legal holiday moves to the next business day.
 
 ## Rules
 
