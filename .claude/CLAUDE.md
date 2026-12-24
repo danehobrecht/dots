@@ -2,6 +2,7 @@
 - YAGNI+SOLID+DRY+KISS.
 - Never use em or en dashes.
 - Use a tool's own settings before writing code.
+- Put each thing where a reader would look for it first.
 - Choose the clearest code, not the cleverest or the shortest.
 - Start every sentence with a capital letter, even in commit messages.
 - Write code and documentation like Brian Kernighan: small, plain, obvious.
