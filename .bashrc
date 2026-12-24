@@ -125,8 +125,6 @@ export PATH
 #sudo apt install gh glow claude-code xdg-utils tealdeer ttf-mscorefonts-installer
 #npm install --global cf@latest
 # Run Claude in /Users/dane to keep sessions in one list, with the launch directory typed at the prompt.
-#   from=$PWD        remember where you are
-#   cd /Users/dane   Claude files sessions by directory, so always use this one
 unalias claude 2>/dev/null
 claude() {
 	local from=$PWD
