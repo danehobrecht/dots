@@ -124,9 +124,9 @@ export PATH
 # General
 #sudo apt install gh glow claude-code xdg-utils tealdeer ttf-mscorefonts-installer
 #npm install --global cf@latest
-alias cl="cd && claude --allow-dangerously-skip-permissions"
-alias claude="cd && claude --allow-dangerously-skip-permissions"
-alias update='(sudo apt update && sudo apt upgrade && sudo apt autoremove) && (npm update && && npm upgrade && npm audit fix --force)'
+alias cl="cd /Users/dane && claude --allow-dangerously-skip-permissions"
+alias claude="cd /Users/dane && claude --allow-dangerously-skip-permissions"
+alias update='(sudo apt update && sudo apt upgrade && sudo apt autoremove) && (npm update && npm upgrade && npm audit fix --force)'
 alias pfm='/Users/dane/Documents/git/pfm/pfm'
 
 # Git
