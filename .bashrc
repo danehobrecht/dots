@@ -125,10 +125,10 @@ export PATH
 #sudo apt install gh glow claude-code xdg-utils tealdeer ttf-mscorefonts-installer
 #npm install --global cf@latest
 # Runs Claude in `/Users/dane` to keep sessions in one list. Inserts launch directory in the prompt buffer to compensate.
-unalias claude 2>/dev/null
 claude() {
-	local from=$PWD
-	(cd /Users/dane && command claude --allow-dangerously-skip-permissions --prefill "In $from: " "$@")
+	local text="In $PWD: "
+	[ "$PWD" = /Users/dane ] && text=
+	(cd /Users/dane && command claude --allow-dangerously-skip-permissions --prefill "$text" "$@")
 }
 alias cl=claude
 alias update='(sudo apt update && sudo apt upgrade && sudo apt autoremove) && (npm update && npm upgrade && npm audit fix --force)'
