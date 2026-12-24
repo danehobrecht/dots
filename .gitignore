@@ -1,2 +1,3 @@
 .vim/undodir/**
 .DS_Store
+*.swp
