@@ -124,13 +124,6 @@ export PATH
 # General
 #sudo apt install gh glow claude-code xdg-utils tealdeer ttf-mscorefonts-installer
 #npm install --global cf@latest
-# Runs Claude in `/Users/dane` to keep sessions in one list. Inserts launch directory in the prompt buffer to compensate.
-claude() {
-	local text="In $PWD: "
-	[ "$PWD" = /Users/dane ] && text=
-	(cd /Users/dane && command claude --allow-dangerously-skip-permissions --prefill "$text" "$@")
-}
-alias cl=claude
 alias update='(sudo apt update && sudo apt upgrade && sudo apt autoremove) && (npm update && npm upgrade && npm audit fix --force)'
 alias pfm='/Users/dane/Documents/git/pfm/pfm'
 
@@ -140,9 +133,17 @@ alias pfm='/Users/dane/Documents/git/pfm/pfm'
 #git config --global core.editor "vim"
 
 # Claude
+export TERM_PROGRAM=Apple_Terminal
 export PATH="$HOME/.local/bin:$PATH"
 #claude plugin marketplace add JuliusBrussee/caveman
 #claude plugin install caveman@caveman
+# Runs Claude in `/Users/dane` to keep sessions in one list. Inserts launch directory in the prompt buffer to compensate.
+claude() {
+	local text="In $PWD: "
+	[ "$PWD" = /Users/dane ] && text=
+	(cd /Users/dane && command claude --allow-dangerously-skip-permissions --prefill "$text" "$@")
+}
+alias cl=claude
 
 # >>> juliaup initialize >>>
 
