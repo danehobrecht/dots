@@ -1,17 +1,3 @@
-" Import plugins
-call plug#begin()
-	Plug 'jalvesaq/Nvim-R'
-	Plug 'davidhalter/jedi-vim'
-	Plug 'lifepillar/vim-mucomplete'
-call plug#end()
-
-" `mucomplete` settings
-set shortmess+=c
-set completeopt-=preview
-set completeopt+=noselect,menuone
-let g:jedi#popup_on_dot = 1
-let g:mucomplete#enable_auto_at_startup = 1
-
 " Only do this part when Vim was compiled with the +eval feature.
 if 1
 	" Enable file type detection.
