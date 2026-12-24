@@ -7,7 +7,7 @@
 - Start every sentence with a capital letter, even in commit messages.
 - Write code and documentation like Brian Kernighan: small, plain, obvious.
 - Change only what was asked, as little as possible, using what already exists.
-- Run `/simplify` once per task that changes code, after all the changes are done.
+- Run `/simplify` once, at the end, on tasks that add or rewrite a lot of code.
 - Before finishing, reread the diff and delete every line the result does not need.
 - Credit Claude in commits only in vibe-coded projects, `dots`, and `vibe` branches.
 - Never add comments, error handling, options, files, or refactoring that was not asked for.
