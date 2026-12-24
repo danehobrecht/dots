@@ -124,14 +124,9 @@ export PATH
 # General
 #sudo apt install gh glow claude-code xdg-utils tealdeer ttf-mscorefonts-installer
 #npm install --global cf@latest
-# Run Claude from any directory, but keep every session in one list.
-#   unalias          drop an old claude alias, which would break the function
+# Run Claude in /Users/dane to keep sessions in one list, with the launch directory typed at the prompt.
 #   from=$PWD        remember where you are
-#   ( ... )          a subshell, so your own shell stays where it is
 #   cd /Users/dane   Claude files sessions by directory, so always use this one
-#   command claude   the real program, not this function again
-#   --prefill        type "In <directory>: " at the prompt, unsent
-#   "$@"             pass on anything else, such as --resume
 unalias claude 2>/dev/null
 claude() {
 	local from=$PWD
