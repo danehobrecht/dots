@@ -85,13 +85,7 @@ An expense paid before the work began gets a note saying so; the preparer decide
 Totals for one year (an empty `business_percent` counts as 0 until decided):
 
 ```sh
-awk -F, 'NR > 1 {
-  if ($2 == "income") income += $3
-  if ($2 == "expense") { spent += $3; deductible += $3 * $7 / 100 }
-  if ($2 == "tax") tax += $3
-} END {
-  printf "income %.2f\nexpenses %.2f\ndeductible %.2f\nnet %.2f\ntax paid %.2f\n", income, spent, deductible, income - deductible, tax
-}' 2026.csv
+awk -F, -f <this-skill-dir>/scripts/totals.awk 2026.csv
 ```
 
 ## Rules
