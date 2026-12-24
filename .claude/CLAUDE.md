@@ -1,7 +1,11 @@
 - Use American English.
 - YAGNI+SOLID+DRY+KISS.
 - Never use em or en dashes.
+- Use a tool's own settings before writing code.
 - Start every sentence with a capital letter, even in commit messages.
 - Write code and documentation like Brian Kernighan: small, plain, obvious.
 - Change only what was asked, as little as possible, using what already exists.
+- Run `/simplify` once per task that changes code, after all the changes are done.
+- Before finishing, reread the diff and delete every line the result does not need.
 - Credit Claude in commits only in vibe-coded projects, `dots`, and `vibe` branches.
+- Never add comments, error handling, options, files, or refactoring that was not asked for.
