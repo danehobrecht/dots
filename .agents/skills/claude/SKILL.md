@@ -1,6 +1,6 @@
 ---
 name: claude
-description: How to write and edit CLAUDE.md files in this user's style, with two sections (# GENERAL, # PROJECT) of one-line bullet rules, sorted shortest first, holding durable rules only. Use whenever creating, editing, reviewing, or tidying any CLAUDE.md, setting one up for a new project, running /init, or when the user says "add this to the rules", "record this as a principle", or "put that in CLAUDE.md", even if they never name the file.
+description: How to write and edit CLAUDE.md files in this user's style, as a plain list of one-line bullet rules with no headings, sorted shortest first, holding durable rules only. Use whenever creating, editing, reviewing, or tidying any CLAUDE.md, setting one up for a new project, running /init, or when the user says "add this to the rules", "record this as a principle", or "put that in CLAUDE.md", even if they never name the file.
 ---
 
 # CLAUDE.md style
@@ -10,20 +10,13 @@ A CLAUDE.md is read at the start of every session, so every line costs attention
 ## Shape
 
 ```
-# GENERAL
-- Use American English.
-- YAGNI+SOLID+DRY+KISS.
-
-# PROJECT
 - pfm is math as it already is.
 - Extend math only where undeniably necessary.
 ```
 
-- Two sections, in this order. `# GENERAL` holds rules for every project. `# PROJECT` holds rules for this project only.
-- Copy `# GENERAL` word for word from `~/.claude/CLAUDE.md`, so every project says the same thing the same way.
-- Leave out `# PROJECT` when the project has no rules of its own.
-- Nothing else: no title, no intro, no subsections, no prose, no code blocks.
-- One blank line between the sections. No blank line after a heading.
+- One list of rules and nothing else: no headings, no intro, no prose, no code blocks, no blank lines.
+- Rules for every project go in `~/.claude/CLAUDE.md` only. It loads in every session, so never copy them into a project.
+- A project's CLAUDE.md holds rules for that project only. If it has none, it needs no file.
 
 ## Rules
 
@@ -36,7 +29,7 @@ A CLAUDE.md is read at the start of every session, so every line costs attention
 
 ## Sorting
 
-Sort the bullets in each section by length, shortest first, keeping ties in their order. The shape is part of the style: every one of the user's files reads this way.
+Sort the bullets by length, shortest first, keeping ties in their order. The shape is part of the style: every one of the user's files reads this way.
 
 Use the bundled script rather than sorting by eye:
 
@@ -50,5 +43,5 @@ To check a file without changing it, `awk -f <this-skill-dir>/scripts/sort.awk C
 
 The user asks to record "pfm is math as it already is" and "no LaTeX input, for now".
 
-- "pfm is math as it already is." is a principle for this project. It goes under `# PROJECT`, and then the section is sorted again.
+- "pfm is math as it already is." is a principle for this project. It goes in the project's CLAUDE.md, and then the file is sorted again.
 - "No LaTeX input, for now." says "for now", so it is a plan decision. It goes in the plan, not in CLAUDE.md. Tell the user where it went.
