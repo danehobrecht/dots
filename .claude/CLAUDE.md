@@ -10,4 +10,5 @@
 - Run `/simplify` once, at the end, on tasks that add or rewrite a lot of code.
 - Before finishing, reread the diff and delete every line the result does not need.
 - Credit Claude in commits only in vibe-coded projects, `dots`, and `vibe` branches.
+- Before adding anything, read all that it touches, then make it belong, not tacked on.
 - Never add comments, error handling, options, files, or refactoring that was not asked for.
